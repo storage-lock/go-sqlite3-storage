@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"github.com/golang-infrastructure/go-iterator"
-	"github.com/mattn/go-sqlite3"
 	"github.com/storage-lock/go-storage"
 	storage_lock "github.com/storage-lock/go-storage-lock"
 	"time"
@@ -135,8 +134,7 @@ func (x *Sqlite3Storage) CreateWithVersion(ctx context.Context, lockId string, v
 		// 这是"锁已存在"而不是随机存储错误，必须映射为 ErrLockAlreadyExists，
 		// 否则核心层 tryLock/tryRLock 不认这是可重试条件，直接把冲突当成硬错误返回，
 		// 分布式锁最基本的"后来者等待/重试"语义在 sqlite3 上就会失效。
-		var sqliteErr sqlite3.Error
-		if errors.As(err, &sqliteErr) && sqliteErr.Code == sqlite3.ErrConstraint {
+		if isConstraintViolation(err) {
 			return storage_lock.ErrLockAlreadyExists
 		}
 		return err

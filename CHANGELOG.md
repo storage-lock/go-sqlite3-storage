@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.2.0
+
+### 修复
+
+- **CGO_ENABLED=0 下无法编译**：`sqlite3_storage.go` 直接引用 `mattn/go-sqlite3`
+  的 `sqlite3.Error`/`ErrConstraint` 判断主键冲突，导致任何不开启 CGO 的构建
+  （发行版交叉编译、纯 Go 部署）直接编译失败。
+  现在改为驱动无关的判定：优先看错误码接口，再退回 UNIQUE/PRIMARY KEY 文案匹配。
+  主键冲突 → `ErrLockAlreadyExists` 的语义保持不变（这是 sqlite3 上
+  "后来者等待/重试"的基础）。
+- `NewSqlite3ConnectionManager` 不再忽略 `sql.Open` 的错误。无驱动时以前会构造出
+  一个"看起来正常、一用就失败"的存储；现在在构造阶段就报错，并说明需要
+  import mattn（需 CGO）或 modernc（纯 Go）。
+- 测试与示例补上驱动导入（带 `//go:build cgo`），此前依赖了隐式注册。
+
 ## v0.0.3
 _发布日期：2026-10-24_
 
