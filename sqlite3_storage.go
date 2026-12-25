@@ -207,6 +207,10 @@ func (x *Sqlite3Storage) Get(ctx context.Context, lockId string) (lockInformatio
 }
 
 func (x *Sqlite3Storage) GetTime(ctx context.Context) (now time.Time, returnError error) {
+	// 注入优先：与 go-sql-based-storage 一致，外部时间源存在时不再查询数据库。
+	if x.options != nil && x.options.TimeProvider != nil {
+		return x.options.TimeProvider.GetTime(ctx)
+	}
 
 	db, err := x.options.ConnectionManager.Take(ctx)
 	if err != nil {
