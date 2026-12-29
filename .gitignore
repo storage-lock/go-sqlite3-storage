@@ -1,2 +1,7 @@
 .idea
+
+# 测试产生的本地 SQLite 文件（含 WAL/SHM 伴生文件）
 storage_lock_test.db3
+storage_lock_test.db3-*
+*.db3-shm
+*.db3-wal
