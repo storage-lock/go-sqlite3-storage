@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### 修复
+
+- **modernc（纯 Go）驱动下并发写入整片 `database is locked (SQLITE_BUSY)`**：
+  连接管理器以前原样把 `dbPath` 交给驱动。mattn/go-sqlite3 默认 `busy_timeout=5000`，
+  而 modernc.org/sqlite 默认 `0`——CLI 与发行二进制（`CGO_ENABLED=0`）走的正是
+  modernc，于是多协程抢锁时的写入直接失败。
+  现在 `NewSqlite3ConnectionManager` 自动在 DSN 上补齐并发必需参数
+  （`_journal_mode=WAL`、`_busy_timeout=5000`、`_synchronous=FULL`、`_txlock=immediate`），
+  已有同名参数一律保留不覆盖（大小写不敏感，重复调用幂等）。
+  回归测试：`dsn_params_test.go`（字符串拼接单测 + 真实连接断言
+  `PRAGMA busy_timeout=5000`、`PRAGMA journal_mode=wal` + 显式 20000 不被覆盖）。
+
 ## v0.2.0
 
 ### 修复
