@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+暂无。
+
+## v0.2.2
+_发布日期：2026-12-30_
+
 ### 修复
 
 - **modernc（纯 Go）驱动下并发写入整片 `database is locked (SQLITE_BUSY)`**：
@@ -13,6 +18,7 @@
   已有同名参数一律保留不覆盖（大小写不敏感，重复调用幂等）。
   回归测试：`dsn_params_test.go`（字符串拼接单测 + 真实连接断言
   `PRAGMA busy_timeout=5000`、`PRAGMA journal_mode=wal` + 显式 20000 不被覆盖）。
+
 
 ## v0.2.0
 
@@ -45,7 +51,3 @@ _发布日期：2026-10-12_
 _发布日期：2023-08-08_
 
 - 调整测试数据库路径
-
-## Unreleased
-
-- build: 升级依赖到 go-storage/go-storage-lock v0.1.0
