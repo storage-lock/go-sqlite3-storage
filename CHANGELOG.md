@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## v0.2.4
+_发布日期：2027-01-01_
 
 - feat: 实现可选接口 `storage.HealthCheckable`（`Health(ctx) error`），供 HTTP 服务的
   `/health` 做真实存储级探活（P1-4）。借一次连接执行 `SELECT 1` 验证文件数据库可读；连接管理器交回 nil 时返回错误而不是 panic。
