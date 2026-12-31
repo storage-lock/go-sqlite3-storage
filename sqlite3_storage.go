@@ -15,6 +15,7 @@ type Sqlite3Storage struct {
 }
 
 var _ storage.Storage = &Sqlite3Storage{}
+var _ storage.HealthCheckable = &Sqlite3Storage{}
 
 func NewSqlite3Storage(ctx context.Context, options *Sqlite3StorageOptions) (*Sqlite3Storage, error) {
 
@@ -275,4 +276,29 @@ func (x *Sqlite3Storage) List(ctx context.Context) (lockInformation iterator.Ite
 
 func (x *Sqlite3Storage) Watch(ctx context.Context, lockId string) (<-chan *storage.LockInformation, error) {
 	return storage.NewPollingLockWatcher(x, 500*time.Millisecond).Watch(ctx, lockId)
+}
+
+// ------------------------------------------------ ---------------------------------------------------------------------
+
+// Health 实现 storage.HealthCheckable：拿一次连接做一次最轻量的查询（SELECT 1），
+// 验证连接池可用且文件数据库可读。不查锁表，锁表缺失由 Init 负责。
+func (x *Sqlite3Storage) Health(ctx context.Context) (returnError error) {
+	db, err := x.options.ConnectionManager.Take(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if returnErr := x.options.ConnectionManager.Return(ctx, db); returnErr != nil && returnError == nil {
+			returnError = returnErr
+		}
+	}()
+	if db == nil {
+		// 连接管理器交回 nil 是它自己的契约违背，必须转成错误而不是在这里 panic。
+		return fmt.Errorf("sqlite3 storage: connection manager returned nil db")
+	}
+	var one int
+	if err := db.QueryRowContext(ctx, "SELECT 1").Scan(&one); err != nil {
+		return err
+	}
+	return nil
 }
