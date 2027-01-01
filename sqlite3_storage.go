@@ -244,7 +244,11 @@ func (x *Sqlite3Storage) GetTime(ctx context.Context) (now time.Time, returnErro
 		return zero, err
 	}
 
-	// TODO 时区
+	// 时区口径：STRFTIME('%s','now') 返回的是 Unix 秒数（与 UTC 无关的绝对时刻），
+	// time.Unix 构造出的 Time 自带 Local 位置显示，两者是同一个瞬时，不涉及时区换算。
+	// 位置保持 Local（不包 time.Unix(...).UTC()）：调用方（看门狗）所有时间比较都走
+	// UnixNano，与位置无关；包成 UTC 只会让调用方看到的显示位置变化，行为完全等价。
+	// 秒级粒度是 SQLite 时间函数的固有局限，需要亚秒精度时用 SetTimeProvider 注入外部时间源。
 	return time.Unix(int64(databaseTimestamp), 0), nil
 }
 

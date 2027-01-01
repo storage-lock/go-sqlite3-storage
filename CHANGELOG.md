@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- docs: `GetTime` 的"时区"疑问落成决策说明（`STRFTIME('%s')` 是绝对 Unix 秒，与位置无关；秒级粒度用 `SetTimeProvider` 规避）。
+
 ## v0.2.4
 _发布日期：2027-01-01_
 
